@@ -1,7 +1,6 @@
 // server.js
-// This is the entry point of our backend application.
-// It sets up the Express server, loads environment variables, connects to MongoDB,
-// enables middleware (CORS and JSON parsing), and mounts all API routes.
+// Entry point of the CampusGigs backend API.
+// Works both locally (app.listen on port 5000) and on Vercel Serverless Functions (exports app).
 
 const path = require('path');
 const express = require('express');
@@ -18,18 +17,26 @@ const proposalRoutes = require('./routes/proposalRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 
-// Always load environment variables from backend/.env, even if started from the root folder
+// Load environment variables from backend/.env when running locally
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 
-// Middleware: Allow requests from our React frontend (http://localhost:5173)
+// Allow requests from both localhost and deployed Vercel frontend URLs
 app.use(cors());
 
-// Middleware: Allow Express to read JSON data sent in request bodies
+// Parse JSON request bodies
 app.use(express.json());
 
-// Basic health-check route so we can verify in the browser or Postman that the server is running
+// Ensure MongoDB is connected before handling API requests (important for Vercel serverless cold starts)
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    await connectDB();
+  }
+  next();
+});
+
+// Basic health-check route to verify server and database connection
 app.get('/', (req, res) => {
   const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'not connected';
   res.json({
@@ -50,13 +57,17 @@ app.use('/api/reviews', reviewRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-// Start the Express server after attempting to connect to MongoDB
-const startServer = async () => {
-  await connectDB();
+// Start listening only when run directly (locally), not when imported as a Vercel serverless function
+if (!process.env.VERCEL) {
+  const startServer = async () => {
+    await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`CampusGigs backend server running on http://localhost:${PORT}`);
-  });
-};
+    app.listen(PORT, () => {
+      console.log(`CampusGigs backend server running on http://localhost:${PORT}`);
+    });
+  };
 
-startServer();
+  startServer();
+}
+
+module.exports = app;
