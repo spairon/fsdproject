@@ -462,7 +462,26 @@ Copy the returned `token` into the Bearer Token field. The login response should
 
 ---
 
-## P. Future Enhancements
+## P. Deployment on Vercel (via GitHub)
+
+CampusGigs is deployed as two connected Vercel projects from the same GitHub repository (`https://github.com/spairon/fsdproject`):
+
+1. **Backend (`campusgigs-backend`):**
+   - **Root Directory:** `backend`
+   - **Files:** `backend/vercel.json`, `backend/server.js`, `backend/config/db.js`
+   - **Environment Variables in Vercel:** `MONGO_URI` (MongoDB Atlas URI) and `JWT_SECRET`
+   - **Production URL:** `https://campusgigs-backend.vercel.app`
+2. **Frontend (`frontend`):**
+   - **Root Directory:** `frontend` (Framework Preset: `Vite`)
+   - **Files:** `frontend/vercel.json`, `frontend/src/services/api.js`
+   - **Environment Variable in Vercel:** `VITE_API_URL=https://campusgigs-backend.vercel.app/api`
+   - **Production URL:** `https://frontend-delta-eosin-84wd2qtl0f.vercel.app`
+
+Every `git push origin main` automatically triggers fresh Vercel builds for both `frontend` and `backend`.
+
+---
+
+## Q. Future Enhancements
 
 - **Real-Time Chat:** Live messaging between client and freelancer via Socket.IO.
 - **Online Payments:** Integrated campus escrow payments using Razorpay or Stripe.
