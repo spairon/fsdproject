@@ -298,54 +298,135 @@ MONGODB DATABASE (Local or Atlas)
 
 ## K. API Documentation
 
-- **GET**: Retrieve data | **POST**: Create data | **PUT**: Update full resource | **PATCH**: Update specific status/fields | **DELETE**: Remove data
+### Server & Base URLs (Local Development)
+- **Backend API Root:** `http://localhost:5000`
+- **Backend API Base URL (used in `frontend/src/services/api.js`):** `http://localhost:5000/api`
+- **Frontend React App:** `http://localhost:5173`
+- **Database (Local MongoDB):** `mongodb://127.0.0.1:27017/CampusGigs`
 
-| Method | Endpoint | Purpose | Auth Required |
+### Required HTTP Headers
+- **For JSON requests (`POST`, `PUT`, `PATCH`):**
+  ```http
+  Content-Type: application/json
+  ```
+- **For Protected Routes (Auth Required = Yes):**
+  ```http
+  Authorization: Bearer <your_jwt_token>
+  ```
+
+### HTTP Methods Explained
+- **`GET`** — Retrieve/read data from the server (e.g., list gigs or get a student profile).
+- **`POST`** — Create new data on the server (e.g., register, login, create a gig, post a requirement).
+- **`PUT`** — Update/replace an entire resource (e.g., edit your student profile or update a gig).
+- **`PATCH`** — Update specific fields or status of a resource (e.g., accept a proposal, submit order work).
+- **`DELETE`** — Delete a resource from MongoDB (e.g., delete your own gig or requirement).
+
+### Common HTTP Status Codes
+- **`200 OK`** — Request succeeded.
+- **`201 Created`** — New document created in MongoDB (register, gig, requirement, proposal, order, review).
+- **`400 Bad Request`** — Missing/invalid input or duplicate proposal/email.
+- **`401 Unauthorized`** — Missing or invalid JWT token.
+- **`403 Forbidden`** — Logged-in user does not own the resource.
+- **`404 Not Found`** — Record does not exist.
+- **`500 / 503`** — Server or database connection error.
+
+### Complete API Endpoints (`http://localhost:5000`)
+
+#### 1. Health Check
+| Method | Full URL | Purpose | Auth Required |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | API & database health check | No |
-| `POST` | `/api/auth/register` | Register a new student | No |
-| `POST` | `/api/auth/login` | Log in & receive JWT | No |
-| `POST` | `/api/auth/logout` | Log out session | No |
-| `GET` | `/api/auth/me` | Get current student profile | Yes |
-| `GET` | `/api/users` | List/search students | No |
-| `GET` | `/api/users/:id` | Get student profile, gigs & reviews | No |
-| `PUT` | `/api/users/profile` | Update own profile | Yes |
-| `GET` | `/api/gigs` | List/search/filter gigs | No |
-| `GET` | `/api/gigs/:id` | View single gig details | No |
-| `POST` | `/api/gigs` | Create a new gig | Yes |
-| `PUT` | `/api/gigs/:id` | Update own gig | Yes (Owner) |
-| `DELETE` | `/api/gigs/:id` | Delete own gig | Yes (Owner) |
-| `GET` | `/api/requirements` | Browse/search/filter requirements | No |
-| `GET` | `/api/requirements/:id` | View requirement details | No |
-| `POST` | `/api/requirements` | Post a requirement | Yes |
-| `DELETE` | `/api/requirements/:id` | Delete own requirement | Yes (Owner) |
-| `POST` | `/api/proposals` | Submit a proposal | Yes |
-| `GET` | `/api/proposals/my` | View sent proposals | Yes |
-| `GET` | `/api/proposals/received` | View received proposals | Yes |
-| `PATCH` | `/api/proposals/:id/accept` | Accept proposal & create order | Yes (Client) |
-| `PATCH` | `/api/proposals/:id/reject` | Reject proposal | Yes (Client) |
-| `POST` | `/api/orders/gig/:gigId` | Place order from a gig | Yes |
-| `GET` | `/api/orders/my` | View orders (client & freelancer) | Yes |
-| `PATCH` | `/api/orders/:id/submit` | Submit completed work | Yes (Freelancer) |
-| `PATCH` | `/api/orders/:id/complete` | Mark order completed | Yes (Client) |
-| `POST` | `/api/reviews` | Add rating (1–5) & comment | Yes (Client) |
-| `GET` | `/api/reviews/user/:userId` | Get reviews for a student | No |
+| `GET` | `http://localhost:5000/` | Verify Express server and MongoDB status | No |
+
+#### 2. Authentication (`/api/auth`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `http://localhost:5000/api/auth/register` | Register a new student (with optional skills & bio) & return JWT | No |
+| `POST` | `http://localhost:5000/api/auth/login` | Log in student & return JWT token | No |
+| `POST` | `http://localhost:5000/api/auth/logout` | Confirm logout on server | No |
+| `GET` | `http://localhost:5000/api/auth/me` | Get currently logged-in student details | Yes (Bearer JWT) |
+
+#### 3. Student Profiles & Talent (`/api/users`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `http://localhost:5000/api/users` | List all students (supports `?search=React`) | No |
+| `GET` | `http://localhost:5000/api/users/:id` | Get student profile, offered gigs, reviews & average rating | No |
+| `PUT` | `http://localhost:5000/api/users/profile` | Update logged-in student's profile, bio, skills & photo URL | Yes (Bearer JWT) |
+
+#### 4. Gig Marketplace (`/api/gigs`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `http://localhost:5000/api/gigs` | List gigs (supports `?search=`, `?category=`, `?freelancer=`) | No |
+| `GET` | `http://localhost:5000/api/gigs/:id` | View full details of a single gig | No |
+| `POST` | `http://localhost:5000/api/gigs` | Publish a new gig | Yes (Bearer JWT) |
+| `PUT` | `http://localhost:5000/api/gigs/:id` | Update your own gig | Yes (Owner JWT) |
+| `DELETE` | `http://localhost:5000/api/gigs/:id` | Delete your own gig | Yes (Owner JWT) |
+
+#### 5. Work Requirements (`/api/requirements`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `http://localhost:5000/api/requirements` | Browse requirements (supports `?search=`, `?category=`, `?status=open`) | No |
+| `GET` | `http://localhost:5000/api/requirements/:id` | View single requirement details | No |
+| `POST` | `http://localhost:5000/api/requirements` | Post a new client work requirement | Yes (Bearer JWT) |
+| `DELETE` | `http://localhost:5000/api/requirements/:id` | Delete your own requirement | Yes (Owner JWT) |
+
+#### 6. Proposals & Requests (`/api/proposals`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `http://localhost:5000/api/proposals` | Submit proposal to an open requirement (blocks duplicates) | Yes (Bearer JWT) |
+| `GET` | `http://localhost:5000/api/proposals/my` | View proposals sent by logged-in student | Yes (Bearer JWT) |
+| `GET` | `http://localhost:5000/api/proposals/received` | View proposals received on your posted requirements | Yes (Bearer JWT) |
+| `PATCH` | `http://localhost:5000/api/proposals/:id/accept` | Accept proposal, reject others & auto-create an Order | Yes (Client JWT) |
+| `PATCH` | `http://localhost:5000/api/proposals/:id/reject` | Reject a pending proposal | Yes (Client JWT) |
+
+#### 7. Orders (`/api/orders`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `http://localhost:5000/api/orders/gig/:gigId` | Hire directly from a gig and create an Order | Yes (Bearer JWT) |
+| `GET` | `http://localhost:5000/api/orders/my` | View all orders where you are Client or Freelancer | Yes (Bearer JWT) |
+| `PATCH` | `http://localhost:5000/api/orders/:id/submit` | Freelancer submits work note & deliverable link | Yes (Freelancer JWT) |
+| `PATCH` | `http://localhost:5000/api/orders/:id/complete` | Client marks order as completed | Yes (Client JWT) |
+
+#### 8. Reviews & Ratings (`/api/reviews`)
+| Method | Full URL | Purpose | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `http://localhost:5000/api/reviews` | Add 1–5 star rating & comment after order completion | Yes (Client JWT) |
+| `GET` | `http://localhost:5000/api/reviews/user/:userId` | Get all reviews & average rating for a student | No |
 
 ---
 
 ## L. Testing Using Postman
 
-1. Open **Postman** -> **New -> HTTP Request**.
-2. Enter URL (e.g., `http://localhost:5000/api/auth/register`), choose HTTP method (`POST`), select **Body -> raw -> JSON**, and click **Send**.
-3. For protected routes, open **Authorization -> Bearer Token**, paste the `token` from `/api/auth/login`, and send.
+Use [API_TESTING.md](API_TESTING.md) for copy-paste-ready Postman URLs, request bodies, response IDs, and a complete testing workflow.
 
-- **Register (`POST /api/auth/register`):**
-  `{"name":"Aarav Sharma","email":"aarav@college.edu","password":"password123","college":"ABC Tech","department":"CSE","year":"3rd Year"}`
-- **Login (`POST /api/auth/login`):**
-  `{"email":"aarav@college.edu","password":"password123"}`
-- **Create Gig (`POST /api/gigs` with Bearer Token):**
-  `{"title":"Modern Club Logo Design","description":"2 concepts + PNG/SVG","category":"Graphic Design","price":350,"deliveryDays":2,"skills":"Figma, Illustrator"}`
-- **View Gigs (`GET /api/gigs`):** Returns all stored gigs.
+### Minimum Postman setup
+
+1. Start MongoDB and configure `backend/.env`.
+2. From `backend`, run `npm run seed` once to add demo data.
+3. Start the API with `npm run dev`.
+4. In Postman, set **Body -> raw -> JSON** and add `Content-Type: application/json` for `POST`, `PUT`, and `PATCH` requests.
+5. For protected requests, set **Authorization -> Bearer Token** to the `token` returned by the login or registration response.
+
+### Ready-to-paste public requests
+
+| Method | URL |
+| :--- | :--- |
+| `GET` | `http://localhost:5000/` |
+| `GET` | `http://localhost:5000/api/users` |
+| `GET` | `http://localhost:5000/api/users?search=React` |
+| `GET` | `http://localhost:5000/api/gigs` |
+| `GET` | `http://localhost:5000/api/gigs?category=Graphic%20Design` |
+| `GET` | `http://localhost:5000/api/requirements` |
+
+Use `POST http://localhost:5000/api/auth/login` with this seeded account:
+
+```json
+{
+  "email": "aarav@campus.edu",
+  "password": "password123"
+}
+```
+
+Copy the returned `token` into the Bearer Token field. The login response should return `200 OK`. IDs returned by the API must replace `<id>` placeholders in detail and action URLs.
 
 ---
 
