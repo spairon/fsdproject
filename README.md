@@ -378,45 +378,6 @@ MONGODB DATABASE (Local or Atlas)
 11. Open Student A's **Public Profile** to show the updated rating and review.
 12. Open **MongoDB Compass** (local) or **MongoDB Atlas** to show all 6 collections (`users`, `gigs`, `requirements`, `proposals`, `orders`, `reviews`).
 
----
-
-## O. Viva Preparation (32 Quick Q&As)
-
-1. **What does MERN stand for?** MongoDB, Express.js, React.js, Node.js.
-2. **Why choose MERN?** Both frontend and backend use JavaScript, with JSON flowing end to end.
-3. **What is CampusGigs?** A micro-freelancing marketplace exclusively for college students.
-4. **Can one student be both client and freelancer?** Yes, one account supports both roles.
-5. **What is React.js?** A frontend library for building reusable UI components and single-page apps.
-6. **What is JSX?** JavaScript XML—allows writing HTML-like UI inside React components.
-7. **What is React Router DOM?** Enables multi-page navigation (`/gigs`, `/orders`) without full page reloads.
-8. **What is Context API?** Built-in React state sharing used in `AuthContext.jsx` for login state.
-9. **What is Axios?** HTTP client connecting React to Express APIs (`services/api.js`).
-10. **What is Node.js?** Server-side JavaScript runtime built on Chrome's V8 engine.
-11. **What is Express.js?** Minimalist Node.js framework for routes, middleware, and REST APIs.
-12. **What is a REST API?** Communication using standard HTTP methods (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) and JSON.
-13. **Difference between `GET` and `POST`?** `GET` fetches data; `POST` creates new data.
-14. **Difference between `PUT` and `PATCH`?** `PUT` updates a whole record (like Edit Gig); `PATCH` updates part/status (like Accept Proposal).
-15. **What does `DELETE` do?** Removes a record from MongoDB (like deleting own gig).
-16. **What is Middleware?** Code running before a controller, such as `protect` verifying the JWT.
-17. **Difference between Routes and Controllers?** Routes map URLs; Controllers hold the business logic.
-18. **What is CORS?** Allows `localhost:5173` (frontend) to call `localhost:5000` (backend).
-19. **What is MongoDB?** A NoSQL database storing JSON-like documents inside collections.
-20. **What is a Collection and a Document?** Collection = table of records; Document = single record.
-21. **What is an `ObjectId`?** Unique 24-character ID used for `_id` and linking related documents.
-22. **What is Mongoose?** ODM library that enforces schemas and simplifies MongoDB queries.
-23. **What is `.populate()` in Mongoose?** Replaces a referenced `ObjectId` (like `freelancer`) with actual student fields (`name`, `college`).
-24. **What is CRUD?** Create, Read, Update, Delete.
-25. **How are passwords secured?** Hashed with `bcryptjs` before saving—never stored as plain text.
-26. **How is login verified?** `bcrypt.compare()` checks entered password against the stored hash.
-27. **What is JWT?** JSON Web Token—a signed token proving a student's identity across requests.
-28. **Where is JWT stored?** In browser `localStorage` and sent via `Authorization: Bearer <token>`.
-29. **How do you prevent duplicate proposals?** Checked in `proposalController.js` and enforced by a unique index on `(requirement, freelancer)` in `Proposal.js`.
-30. **What happens when a proposal is accepted?** Proposal becomes `accepted`, others become `rejected`, requirement becomes `assigned`, and an `Order` is created automatically.
-31. **What is `.env`?** Stores secret keys (`MONGO_URI`, `JWT_SECRET`) safely outside Git.
-32. **What is `async/await`?** Clean JavaScript syntax for asynchronous database and API calls.
-33. **What is MongoDB vs SQL?** SQL databases (like MySQL/PostgreSQL) store data in rigid tables and rows with fixed columns; MongoDB stores flexible JSON-like documents in collections and scales easily with JavaScript/Node.js.
-34. **What are React Hooks (`useState`, `useEffect`, `useContext`)?** `useState` stores component state (like form inputs), `useEffect` runs side effects (like fetching gigs on page load), and `useContext` reads shared global state (like the logged-in student in `AuthContext`).
-35. **What are REST principles?** Stateless client-server communication using clear resource URLs (`/api/gigs`, `/api/orders`), standard HTTP methods (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), and standard HTTP status codes (`200`, `201`, `400`, `401`, `404`).
 
 ---
 
